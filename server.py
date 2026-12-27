@@ -7,10 +7,20 @@ app = Flask(__name__)
 CORS(app)
 
 ARENA_API_KEY = os.environ.get("ARENA_API_KEY")
+ARENA_URL = "https://api.arena.ai/v1/chat/completions"
 
 def ask_arena(message):
-    # ▼ 나중에 아레나 API 코드를 여기에 넣습니다
-    return "임시 답변: " + message
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + str(ARENA_API_KEY),
+    }
+    body = {
+        "model": "arena-auto",
+        "messages": [{"role": "user", "content": message}],
+    }
+    res = requests.post(ARENA_URL, headers=headers, json=body, timeout=60)
+    res.raise_for_status()
+    return res.json()["choices"][0]["message"]["content"]
 
 @app.route("/")
 def home():
