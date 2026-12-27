@@ -10,7 +10,7 @@ ARENA_API_KEY = os.environ.get("ARENA_API_KEY")
 
 def ask_arena(message):
     # ▼ 나중에 아레나 API 코드를 여기에 넣습니다
-    sk-arena-90ada7513f7c7363fa7cf303f1f45695272a59711863c145
+    return "임시 답변: " + message
 
 @app.route("/")
 def home():
