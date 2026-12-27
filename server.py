@@ -6,21 +6,21 @@ import requests
 app = Flask(__name__)
 CORS(app)
 
-ARENA_API_KEY = os.environ.get("ARENA_API_KEY")
-ARENA_URL = "https://api.arena.ai/v1/chat/completions"
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
-def ask_arena(message):
+def ask_ai(message):
     headers = {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + str(ARENA_API_KEY),
+        "x-goog-api-key": GEMINI_API_KEY,
     }
     body = {
-        "model": "arena-auto",
-        "messages": [{"role": "user", "content": message}],
+        "systemInstruction": {"parts": [{"text": "너는 친절한 챗봇이야. 한국어로 짧고 쉽게 대답해."}]},
+        "contents": [{"role": "user", "parts": [{"text": message}]}],
     }
-    res = requests.post(ARENA_URL, headers=headers, json=body, timeout=60)
+    res = requests.post(GEMINI_URL, headers=headers, json=body, timeout=60)
     res.raise_for_status()
-    return res.json()["choices"][0]["message"]["content"]
+    return res.json()["candidates"][0]["content"]["parts"][0]["text"]
 
 @app.route("/")
 def home():
@@ -32,7 +32,7 @@ def chat():
     if not q:
         return jsonify({"answer": "질문이 비어 있어요."})
     try:
-        answer = ask_arena(q)
+        answer = ask_ai(q)
     except Exception as e:
         print("ERROR:", e)
         answer = "잠시 후 다시 시도해 주세요."
