@@ -7,7 +7,7 @@ app = Flask(__name__)
 CORS(app)
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
 
 def ask_ai(message):
     headers = {
@@ -17,6 +17,7 @@ def ask_ai(message):
     body = {
         "systemInstruction": {"parts": [{"text": "너는 친절한 챗봇이야. 한국어로 짧고 쉽게 대답해."}]},
         "contents": [{"role": "user", "parts": [{"text": message}]}],
+        "generationConfig": {"maxOutputTokens": 300},
     }
     res = requests.post(GEMINI_URL, headers=headers, json=body, timeout=60)
     res.raise_for_status()
